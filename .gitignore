@@ -1,0 +1,22 @@
+# Maven build outputs
+target/
+*.war
+*.ear
+*.jar
+
+# IDE files
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# App specific temporary/uploads directories
+src/main/webapp/uploads/
+temp_*
