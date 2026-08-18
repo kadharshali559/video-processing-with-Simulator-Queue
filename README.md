@@ -1,147 +1,162 @@
-# Video Processing Queue Management System
+# 🎥 Simple Video Processing Queue System
 
-A robust, Java-based web application designed for managing and executing a FIFO (First-In-First-Out) video processing queue. This project is ideal for multi-user platforms where videos are uploaded and processed sequentially (transcoding, compression, filtering, watermarking, and speed adjustments) using FFmpeg.
+This is a Java web application that helps you upload, queue, and process videos one by one (First-In, First-Out). If many users upload videos at the same time, the system processes them in order. It uses a tool called **FFmpeg** to change resolutions, add watermarks, apply color filters, speed up videos, and change frame rates.
 
 ---
 
-## 🛠️ Languages & Technologies Used
+## 🛠️ Technologies Used
 
-Below are the primary languages and tools utilized in this project, their versions, and the rationale behind their selection:
+Here are the tools used to build this project and why we chose them:
 
-| Technology / Language | Version | Why It Was Used |
+| Tool | Version | What it does in simple terms |
 | :--- | :--- | :--- |
-| **Java (JDK)** | `17` (LTS) | Used for core back-end server logic, multi-threaded queue execution, external process invocation (FFmpeg), and secure database transactions. JDK 17 provides modern language constructs, optimized garbage collection, and long-term support stability. |
-| **Servlet API** | `3.1.0` (`javax.servlet`) | Provides lightweight HTTP request/response handling. Servlets manage authentication filters, file uploads, and session handling without the heavy overhead of large frameworks (like Spring Boot), making deployment on lightweight containers fast. |
-| **JSP (JavaServer Pages)**| `2.3` | Facilitates dynamic HTML rendering on the server side. Used to dynamically build user dashboards, video cards, processing queues, and administrator control panels. |
-| **SQL (MySQL)** | `8.x` | Structured Query Language is used to model and query the database schema (`video_queue`). Relational constraints (foreign keys, unique indexes) maintain data integrity across users, videos, queue items, and system logs. |
-| **FFmpeg** | `4.x` / `5.x` / `6.x` | An industry-standard command-line tool used for transcoding, scaling, watermarking, and altering video/audio streams on the host operating system. |
-| **HTML5 & CSS3** | Standard | Powers the structure and presentation. The frontend uses modern custom styling, glassmorphic UI components, sidebars, responsive grids, and animated progress bars for real-time visual feedback. |
-| **JavaScript (ES6)** | Standard | Handles minor frontend interactions, confirmation alerts, and dynamic page state updates. |
+| **Java** | `17` | The main programming language used to run the server, queue files, and talk to database. |
+| **Spring Boot** | `3.3.2` | A framework that makes it easy to build Java web applications. |
+| **JSP & JSTL** | Standard | Used to design the web pages (dashboards, login screens, progress bars). |
+| **PostgreSQL** | `14` or newer | The database that stores information about users, videos, queues, and history logs. |
+| **FFmpeg** | `4.x` to `6.x` | A tool installed on the computer to do the actual video editing (scaling, watermarking, speed changes). |
+| **HTML, CSS, JS** | Standard | Creates the website look, layouts, and handles simple buttons or pop-up alerts. |
 
 ---
 
 ## 🖥️ System Requirements
 
-### Hardware Requirements
-*   **Processor (CPU):** Dual-core 2.0 GHz or higher (Intel Core i3/i5/i7 or AMD Ryzen equivalents recommended). Video transcoding is a CPU-intensive operation.
-*   **Memory (RAM):** Minimum 4 GB (8 GB or higher highly recommended to run the Java runtime, Tomcat server, and MySQL database concurrently).
-*   **Storage (Hard Drive):** 2 GB of free disk space for project binaries and logs, plus additional space corresponding to the volume and size of uploaded video files.
+### 🔌 Hardware Needs
+*   **Processor (CPU):** A standard dual-core processor. Editing videos uses a lot of CPU power.
+*   **RAM (Memory):** At least 4 GB (8 GB is better) to run the database, Java server, and video tool at the same time.
+*   **Storage (Hard Disk):** 2 GB for the project files, plus extra space depending on how many videos you upload.
 
-### Software Requirements
-*   **Operating System:** Windows 10/11, macOS, or modern Linux distributions.
-*   **Java Runtime & Development Kit:** JDK 17 installed and added to your system path.
-*   **Web Server:** Apache Tomcat 9.0 (native compatibility with the `javax.servlet` namespace).
-*   **Database:** MySQL Server 8.0 or higher.
-*   **Build Tool:** Apache Maven 3.6+ (or use the packaged Maven wrapper).
-*   **Video Library:** FFmpeg executable downloaded and configured on your path (or absolute path set in the project).
+### 💿 Software Needs
+*   **Operating System:** Windows 10/11, macOS, or Linux.
+*   **Java:** JDK 17 installed on your computer.
+*   **Web Server:** Apache Tomcat 10 or newer (needed if running externally).
+*   **Database:** PostgreSQL database.
+*   **Build Tool:** Maven (comes with the project).
+*   **Video Tool:** FFmpeg installed on your computer.
 
 ---
 
-## 🚀 Key Functionality
+## 🚀 Key Features
 
-1.  **Role-Based Access Control (RBAC):**
-    *   **USER:** Register, login, upload video files, specify custom processing actions, track their video progress in the queue, and stream or download finished videos.
-    *   **ADMIN:** Full access to system logs, view and alter the active processing queue, manage registered user states, and monitor processing logs.
-2.  **Custom Video Manipulation Actions:**
-    *   **Compress (Resolution):** Scales down or changes resolution to 480p, 2k, or 4k using FFmpeg scaling libraries.
-    *   **Watermark:** Overlays a high-contrast watermark text (`STREAMFLOW`) on the top-right corner of the video.
-    *   **Color Filter:** Applies a custom hue filter (`hue=h=90:s=1`) to transform video color grading.
-    *   **Speed Up (2x):** Accelerates video frames by 2x while dynamically processing and pitch-correcting the audio stream (`atempo`).
-    *   **Frame Rate (FPS):** Alters video rendering speed to a constant 30 FPS or 60 FPS.
-3.  **FIFO Queue Engine:**
-    *   Background thread pool handles tasks strictly in the order they are inserted (First-In-First-Out).
-    *   Tracks state transitions automatically: `WAITING` ➔ `PROCESSING` ➔ `COMPLETED` or `FAILED`.
-    *   Increments progress bars on the frontend in real-time as FFmpeg processes run.
-4.  **Logging & Auditing:**
-    *   Saves actions such as 'Started', 'Completed', or 'Failed' in the database along with timestamps for system administration auditing.
+1.  **Two User Roles:**
+    *   **Regular User:** Can sign up, log in, upload videos, choose editing options (like adding a watermark), check video status, and download/watch the finished video.
+    *   **Admin:** Can check logs, manage other users, control the video queue, and see what the server is doing.
+2.  **Video Editing Actions:**
+    *   **Compress:** Shrink the video size or change it to 480p, 2k, or 4k resolution.
+    *   **Watermark:** Put the text `STREAMFLOW` on the top-right corner of the video.
+    *   **Color Filter:** Change the colors of the video to a different tone.
+    *   **Speed Up:** Make the video play 2x faster (while keeping the sound pitch normal).
+    *   **Frame Rate:** Change the video speed to 30 or 60 frames per second (FPS).
+3.  **Automatic Queue:**
+    *   Videos are processed strictly in the order they are uploaded.
+    *   Statuses change automatically: `WAITING` ➔ `PROCESSING` ➔ `COMPLETED` or `FAILED`.
+    *   Users can see a real-time progress bar on the website.
+4.  **Activity Logs:**
+    *   The database records when a video starts, finishes, or fails.
 
 ---
 
 ## 💻 Step-by-Step Installation & Setup
 
-### Step 1: Clone and Open
-Download this repository folder and open it in your preferred IDE (e.g. IntelliJ IDEA, Eclipse, or VS Code).
+### Step 1: Download and Open
+Download this project folder and open it in your IDE (like VS Code, Eclipse, or IntelliJ IDEA).
 
-### Step 2: Database Setup
-1.  Open your command line and log in to MySQL:
-    ```bash
-    mysql -u root -p
-    ```
-2.  Import the database schema and seeded data using the schema file:
-    ```sql
-    mysql -u root -p < database/schema.sql
-    ```
-    *Alternatively, copy the SQL commands in `database/schema.sql` and run them directly in MySQL Workbench or phpMyAdmin.*
+### Step 2: Set up the Database
+1. Open your PostgreSQL tool (like pgAdmin, DBeaver, or command prompt) and log in:
+   ```bash
+   psql -U postgres
+   ```
+2. Create a new database named `video_queue`:
+   ```sql
+   CREATE DATABASE video_queue;
+   ```
+3. Run the SQL commands in `database/schema.sql` to create the tables. You can copy-paste them, or run this command:
+   ```bash
+   psql -U postgres -d video_queue -f database/schema.sql
+   ```
 
-### Step 3: Database & FFmpeg Configuration
-1.  **MySQL Settings:** Open [Db.java](file:///c:/Users/lenovo/Desktop/video%20processing/attemp%204vp/src/main/java/com/mca/video/util/Db.java) and change the database credentials to match your MySQL server password (default is set to user `root` with password `123456`):
-    ```java
-    public static Connection get() throws SQLException {
-      String url = "jdbc:mysql://localhost:3306/video_queue?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-      return DriverManager.getConnection(url, "YOUR_USER", "YOUR_PASSWORD");
-    }
-    ```
-2.  **FFmpeg Configuration:** Open [QueueProcessor.java](file:///c:/Users/lenovo/Desktop/video%20processing/attemp%204vp/src/main/java/com/mca/video/web/QueueProcessor.java) and update the absolute path to your `ffmpeg.exe` file (line 42):
-    ```java
-    cmd.add("C:\\path\\to\\your\\ffmpeg.exe");
-    ```
+   > [!NOTE]
+   > Spring Boot will automatically create the tables if they don't exist. It will also create a default admin account automatically.
+
+### Step 3: Configure Settings
+1. Open the [application.properties](file:///c:/Users/lenovo/Desktop/video%20processing/attemp%204vp/src/main/resources/application.properties) file.
+2. Update the database password (and username if different) to match your local setup:
+   ```properties
+   spring.datasource.url=jdbc:postgresql://localhost:5432/video_queue
+   spring.datasource.username=postgres
+   spring.datasource.password=HARSHALI
+   ```
+3. Put the path to your local `ffmpeg.exe` file:
+   ```properties
+   streamflow.ffmpeg-path=C:\\Users\\lenovo\\Desktop\\video processing\\ffmpeg.exe
+   ```
+
+   > [!TIP]
+   > For Windows paths, use double backslashes `\\` so the application can read the path correctly.
 
 ### Step 4: Build the Project
-In the root directory of the project (containing `pom.xml`), build the `.war` deployment file using Maven:
+Open your terminal in the project folder and run:
 ```bash
 mvn clean package
 ```
-This generates a compiled `VideoProcessingQueue.war` inside the `target/` directory.
+This will compile the project and create a file named `VideoProcessingQueue.war` inside the `target` folder.
 
-### Step 5: Deploy to Tomcat
-1.  Copy the compiled `VideoProcessingQueue.war` file from the `target/` folder.
-2.  Paste the file into the `webapps` directory of your Apache Tomcat server installation (e.g. `C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\`).
-3.  Start the Tomcat server (using Tomcat Services or running `startup.bat` / `startup.sh` in the Tomcat `bin` folder).
-4.  Open your browser and navigate to:
-    ```url
-    http://localhost:8080/VideoProcessingQueue/
-    ```
+### Step 5: Run the Project
 
-### Step 6: Logging In
-*   **Seed Administrator Credentials:**
-    *   **Username:** `admin`
-    *   **Password:** `Admin@123`
-*   **User Credentials:** Register any new user directly using the sign-up page on the login interface.
+#### **Option A: Run using Maven (Easiest for testing)**
+In your terminal, run:
+```bash
+mvn spring-boot:run
+```
+Then, open your web browser and go to `http://localhost:8080/`.
+
+#### **Option B: Run on Apache Tomcat Server**
+1. Copy the `VideoProcessingQueue.war` file from the `target` folder.
+2. Paste it into your Tomcat installation's `webapps` folder (e.g. `C:\Program Files\Apache Software Foundation\Tomcat 10.1\webapps\`).
+   
+   > [!IMPORTANT]
+   > This project uses modern Java settings and **requires Tomcat version 10 or higher**. It will not run on older Tomcat 9 servers.
+   
+3. Start your Tomcat server.
+4. Go to `http://localhost:8080/VideoProcessingQueue/` in your browser.
+
+### Step 6: Log In
+*   **Admin Username:** `admin`
+*   **Admin Password:** `Admin@123`
+*   **Users:** Go to the register page on the website to create a new user account.
 
 ---
 
-## 🔍 How to Monitor/Check the Database
+## 🔍 How to Check database records
 
-You can query the database status using either the command line or visual database management software:
+### 1. Using Command Prompt (CMD)
 
-### 1. Checking the Database via Command Prompt (CMD)
+Open command prompt and run these commands to check what is in your database:
 
-Open your command prompt and run the following queries:
-
-*   **Login to MySQL:**
+*   **Log in to PostgreSQL:**
     ```bash
-    mysql -u root -p
+    psql -U postgres
     ```
-*   **Select Database:**
+*   **Connect to database:**
     ```sql
-    USE video_queue;
+    \c video_queue
     ```
-*   **Check Registered Users:**
+*   **Show all users:**
     ```sql
     SELECT user_id, username, email, role, active FROM users;
     ```
-*   **Check Uploaded Videos & Processing Statuses:**
+*   **Show all uploaded videos and status:**
     ```sql
     SELECT video_id, original_name, stored_name, status, progress, upload_date FROM videos;
     ```
-*   **Check Current Queue Order (FIFO):**
+*   **Show current order of queue:**
     ```sql
     SELECT q.queue_id, q.position, v.original_name, v.status 
     FROM queue q 
     JOIN videos v ON q.video_id = v.video_id 
     ORDER BY q.position ASC;
     ```
-*   **Check Processing History Logs:**
+*   **Show history logs (newest first):**
     ```sql
     SELECT l.log_id, v.original_name, l.action, l.details, l.logged_at 
     FROM processing_logs l 
@@ -149,13 +164,25 @@ Open your command prompt and run the following queries:
     ORDER BY l.logged_at DESC;
     ```
 
-### 2. Checking the Database via Graphic UI Tools (Workbench/DBeaver)
-1.  Launch your tool (e.g. **MySQL Workbench** or **DBeaver**).
-2.  Create a connection with parameters:
-    *   **Connection Name:** `VideoQueueConn`
-    *   **Host:** `localhost`
-    *   **Port:** `3306`
-    *   **Database Schema:** `video_queue`
-    *   **Username:** `root`
-    *   **Password:** `[your_password]`
-3.  Connect, expand the `video_queue` database, and double-click the tables (`users`, `videos`, `queue`, `processing_logs`) to view data rows in grid view or execute custom query scripts.
+### 2. Using Graphic UI Tools (pgAdmin/DBeaver)
+1. Open **pgAdmin** or **DBeaver**.
+2. Connect using these details:
+   *   **Host:** `localhost`
+   *   **Port:** `5432`
+   *   **Database:** `video_queue`
+   *   **Username:** `postgres`
+   *   **Password:** `HARSHALI` (or your local password)
+3. Open database tables to view lists of `users`, `videos`, `queue`, and `processing_logs`.
+
+---
+
+## 🔮 Future Improvements
+
+Here are things we want to add to this project in the future:
+
+*   **✉️ Message Brokers (RabbitMQ / Kafka):** To handle high traffic and run video editing services on separate servers.
+*   **☁️ Cloud Storage (AWS S3):** Save videos directly in the cloud instead of using local computer storage.
+*   **🔌 Real-Time Page Updates (WebSockets):** Update progress bars instantly on the screen without refreshing the page.
+*   **🐳 Container Support (Docker):** Wrap the app in Docker to run it easily on any computer or server.
+*   **🛡️ Easy Login:** Add option to log in using Google or GitHub.
+*   **📊 Graphs and Statistics:** Add dashboard charts to show average waiting times and processing reports.

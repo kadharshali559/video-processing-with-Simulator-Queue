@@ -1,5 +1,5 @@
 <%@ page import="java.util.*" %>
-<%@ page import="java.sql.ResultSet" %>
+<%@ page import="com.mca.video.dto.VideoDto" %>
 <%! 
   String n(String s, String k) {
     if (s == null) return "0";
@@ -14,8 +14,8 @@
   boolean admin = "ADMIN".equals(session.getAttribute("role"));
   String username = (String)session.getAttribute("username");
   List<String> processTypes = (List<String>)request.getAttribute("processTypes");
-  ResultSet v = (ResultSet)request.getAttribute("videos");
-  boolean isQueueActive = com.mca.video.web.QueueProcessor.active;
+  List<VideoDto> videos = (List<VideoDto>)request.getAttribute("videos");
+  boolean isQueueActive = request.getAttribute("isQueueActive") != null ? (Boolean)request.getAttribute("isQueueActive") : false;
 %>
 <!doctype html>
 <html>
@@ -32,9 +32,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <defs>
             <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#a5b4fc" />
-              <stop offset="50%" stop-color="#6366f1" />
-              <stop offset="100%" stop-color="#38bdf8" />
+              <stop offset="0%" stop-color="#a5f3fc" />
+              <stop offset="50%" stop-color="#00bcd4" />
+              <stop offset="100%" stop-color="#0077b6" />
             </linearGradient>
           </defs>
           <path d="M23 7a2 2 0 0 0-2.45-1.45L16 7V5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2l4.55 1.45A2 2 0 0 0 23 17V7z" />
@@ -190,24 +190,24 @@
           <tbody id="queue-table-body">
             <% 
               boolean hasItems = false;
-              if (v != null) {
-                while (v.next()) { 
+              if (videos != null) {
+                for (VideoDto video : videos) { 
                   hasItems = true;
-                  int vid = v.getInt("video_id");
-                  String status = v.getString("status");
-                  int progress = v.getInt("progress");
-                  String category = v.getString("category");
+                  int vid = video.id;
+                  String status = video.status;
+                  int progress = video.progress;
+                  String category = video.category;
                   if (category == null || category.isEmpty()) {
                     category = "Default";
                   }
-                  String storedName = v.getString("stored_name");
-                  String videoName = v.getString("video_name");
+                  String storedName = video.storedName;
+                  String videoName = video.videoName;
             %>
                   <tr id="row-<%= vid %>">
                     <td style="font-weight:600;"><%= videoName %></td>
                     <td><span class="process-tag"><%= category %></span></td>
-                    <td><%= v.getString("username") %></td>
-                    <td id="pos-<%= vid %>"><%= v.getString("position") != null ? v.getString("position") : "-" %></td>
+                    <td><%= video.ownerName %></td>
+                    <td id="pos-<%= vid %>"><%= video.position != null ? video.position : "-" %></td>
                     <td>
                       <span id="badge-<%= vid %>" class="badge <%= status.toLowerCase() %>"><%= status %></span>
                     </td>

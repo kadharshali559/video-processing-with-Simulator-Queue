@@ -3,7 +3,7 @@
   boolean admin = "ADMIN".equals(session.getAttribute("role"));
   String username = (String)session.getAttribute("username");
   List<String> processTypes = (List<String>)request.getAttribute("processTypes");
-  boolean isQueueActive = com.mca.video.web.QueueProcessor.active;
+  boolean isQueueActive = request.getAttribute("isQueueActive") != null ? (Boolean)request.getAttribute("isQueueActive") : false;
 %>
 <!doctype html>
 <html>
@@ -20,9 +20,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <defs>
             <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#a5b4fc" />
-              <stop offset="50%" stop-color="#6366f1" />
-              <stop offset="100%" stop-color="#38bdf8" />
+              <stop offset="0%" stop-color="#a5f3fc" />
+              <stop offset="50%" stop-color="#00bcd4" />
+              <stop offset="100%" stop-color="#0077b6" />
             </linearGradient>
           </defs>
           <path d="M23 7a2 2 0 0 0-2.45-1.45L16 7V5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2l4.55 1.45A2 2 0 0 0 23 17V7z" />
